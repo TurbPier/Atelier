@@ -1,6 +1,6 @@
 /* Atelier · service worker : tout fonctionne hors ligne à la salle */
-const CACHE = 'atelier-v11';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
+const CACHE = 'atelier-v12';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './js/figure.js', './js/data.js', './js/app.js', './js/vault.js', './fonts/unbounded.woff2', './fonts/manrope.woff2'];
 
 // addAll est atomique : un fichier manquant ferait tout échouer, on ajoute un par un.
