@@ -1,13 +1,15 @@
 {
-  "name": "Atelier — programme de musculation",
+  "name": "Atelier · mes séances",
   "short_name": "Atelier",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#10141a",
-  "theme_color": "#10141a",
+  "background_color": "#F4F2FF",
+  "theme_color": "#F4F2FF",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

@@ -2,961 +2,556 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Atelier">
-<meta name="theme-color" content="#10141a">
+<meta name="theme-color" content="#F2F2F7">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <title>Atelier</title>
+<meta name="claude:search" content="Application web de suivi de musculation, colorée et installable sur iPhone. On y lance ses séances full body, valide ses séries, suit un chrono de repos, regarde des tutos animés d'exercices, lance un minuteur Tabata et note ses sorties de course. Proche d'une appli de type carnet d'entraînement ou gym tracker.">
 <style>
+@font-face{font-family:"Unbounded";src:url(fonts/unbounded.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{
-  --ink:#10141a; --slab:#181e26; --slab2:#222b36; --line:#2e3944;
-  --chalk:#eef2f6; --dim:#8b98a6; --dimmer:#5d6975;
-  --amber:#e9a23b; --jade:#35be92; --rust:#c9553c; --steel:#6f97c4;
-  --mono:ui-monospace,"SF Mono",Menlo,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+  --bg:#F2F2F7; --card:#fff; --ink:#0E0F1A; --ink2:#55577A; --ink3:#9EA0B8; --line:#E3E3EE;
+  --blue:#2E5BFF; --violet:#8A2BFF; --pink:#FF1F8E; --green:#00E57E; --lime:#C6FF00; --cyan:#00C2FF; --mint:#EDFFC2; --yellow:#FFE600; --orange:#FF6A1A;
+  --accent:var(--blue);
+  --r:22px; --shadow:0 1px 2px rgba(14,15,26,.05),0 10px 26px -14px rgba(14,15,26,.25);
+  --d:"Unbounded",system-ui,sans-serif; --t:"Manrope",system-ui,-apple-system,sans-serif;
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
-body{
-  background:var(--ink); color:var(--chalk); font-family:var(--sans);
-  font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased;
-}
-button,input{font-family:inherit;color:inherit}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-
-/* ---- shell ---- */
-#app{min-height:100%;padding-bottom:calc(84px + var(--safe-b))}
-.view{display:none;padding:0 16px}
+html,body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--ink);font-family:var(--t);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.num{font-variant-numeric:tabular-nums}
+.d{font-family:var(--d)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(var(--st) + 10px) 18px calc(96px + var(--sb))}
+.view{display:none;animation:in .28s ease}
 .view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-family:var(--d);font-weight:700;font-size:29px;line-height:1.08;letter-spacing:-.025em;margin:8px 0 4px}
+h2{font-family:var(--d);font-weight:600;font-size:17px;letter-spacing:-.01em;margin:28px 0 12px}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+.eyebrow{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#ECECF5;color:#2A2C4A;font-size:12.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:99px;font-weight:700;font-size:16px;background:var(--ink);color:#fff;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.w{width:100%}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.btn.soft{background:#ECECF5;color:var(--ink)}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.sm{height:38px;padding:0 14px;font-size:14px}
+.icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;background:#fff;box-shadow:var(--shadow)}
 
-/* ---- top budget bar (signature) ---- */
-#budget{position:sticky;top:0;z-index:40;background:linear-gradient(var(--ink) 70%,transparent);
-  padding:calc(var(--safe-t) + 8px) 16px 10px}
-#budget.hide{display:none}
-.bgrow{display:flex;justify-content:space-between;align-items:baseline;
-  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.bgtrack{height:3px;background:var(--line);border-radius:2px;margin-top:7px;overflow:hidden}
-.bgfill{height:100%;width:0;background:var(--amber);border-radius:2px;transition:width .6s linear}
-.bgfill.over{background:var(--rust)}
+/* ---------- top ---------- */
+.top{display:flex;align-items:center;gap:12px}
+.hello{font-size:15px;color:var(--ink2);font-weight:600}
+.clock{font-family:var(--d);font-weight:700;font-size:26px;letter-spacing:-.02em;padding:6px 14px;border-radius:16px;background:var(--ink);color:var(--lime);line-height:1.1}
 
-/* ---- type ---- */
-h1{font-size:30px;line-height:1.05;letter-spacing:-.028em;font-weight:800;margin:14px 0 2px}
-h2{font-size:19px;letter-spacing:-.015em;font-weight:700;margin:26px 0 10px}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:0}
-.sub{color:var(--dim);font-size:14px;margin:4px 0 0}
+/* ---------- week ---------- */
+.week{display:flex;align-items:center;gap:16px}
+.ring{width:84px;height:84px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--d);font-size:22px;font-weight:700}
+.ring b small{font-size:13px;color:var(--ink2);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:1}
+.day{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink3)}
+.day i{width:30px;height:30px;border-radius:10px;background:#ECECF5;display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--ink);font-weight:800}
+.day.today{color:var(--ink)}
+.day.today i{outline:2.5px solid var(--ink);outline-offset:2px}
 
-/* ---- home tiles ---- */
-.tile{display:block;width:100%;text-align:left;background:var(--slab);border:1px solid var(--line);
-  border-radius:16px;padding:15px 16px;margin-bottom:10px;position:relative;overflow:hidden}
-.tile:active{background:var(--slab2)}
-.tile .bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--steel)}
-.tile.next .bar{width:4px;background:var(--amber)}
-.tile.next{border-color:#4a3c22}
-.tile h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
-.tile .meta{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:5px}
-.tile .flag{position:absolute;right:14px;top:15px;font-family:var(--mono);font-size:10px;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
-.tile .done{position:absolute;right:14px;top:15px;color:var(--jade);font-size:15px}
+/* ---------- hero ---------- */
+.hero{position:relative;border-radius:28px;padding:20px;color:#fff;overflow:hidden;min-height:268px;box-shadow:0 22px 44px -18px var(--glow,rgba(46,91,255,.55))}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.22);padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.hero h3{font-family:var(--d);font-size:31px;font-weight:800;letter-spacing:-.03em;margin:12px 0 4px;line-height:1}
+.hero p{margin:0;opacity:.92;font-weight:600;max-width:55%}
+.hero .meta{display:flex;gap:14px;margin-top:14px;font-weight:700;font-size:14px}
+.hero .meta span{opacity:.95}
+.hero .figwrap{position:absolute;right:14px;top:16px;width:148px;height:148px;background:rgba(255,255,255,.2);border-radius:50%;overflow:hidden}
+.hero .go{position:absolute;left:20px;right:20px;bottom:18px;display:flex}
+.hero .go .btn{background:var(--ink);color:var(--lime);flex:1}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.25;background:#fff}
 
-/* ---- exercise list ---- */
-.row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;
-  border-bottom:1px solid var(--line);padding:13px 2px;text-align:left}
-.row:active{background:var(--slab)}
-.row .num{font-family:var(--mono);font-size:11px;color:var(--dimmer);width:18px;flex:none}
-.row .nm{flex:1;min-width:0}
-.row .nm b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .nm span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.04em}
-.row .tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:none;
-  display:grid;place-items:center;font-size:12px;color:transparent}
-.row.ok .tick{border-color:var(--jade);color:var(--jade)}
-.row.ok .nm b{color:var(--dim)}
-.ss{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--amber);
-  border:1px solid #4a3c22;border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:1px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:22px;padding:14px;text-align:left;color:var(--ink);position:relative;overflow:hidden;min-height:140px;box-shadow:var(--shadow);background:#fff}
+.tile h4{font-family:var(--d);font-size:15px;font-weight:700;margin:0;letter-spacing:-.01em}
+.tile p{margin:2px 0 0;font-size:13px;color:var(--ink2);font-weight:600}
+.tile .tfig{position:absolute;right:-4px;bottom:-4px;width:84px;height:84px}
+.tile h4,.tile p{position:relative;z-index:1;max-width:64%}
+.tile.yellow{background:linear-gradient(150deg,#C6FF00,#FFE600)}
+.tile.green{background:linear-gradient(150deg,#00E57E,#00C2FF)}
+.tile.violet{background:linear-gradient(150deg,#8A2BFF,#FF1F8E);color:#fff}
+.tile.violet p,.tile.white p{color:rgba(255,255,255,.9)}
+.tile.white{color:#fff}
+.tile.yellow p,.tile.green p{color:rgba(14,15,26,.72)}
+.tile.wide{grid-column:span 2;min-height:96px}
+.resume{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.resume .pulse{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(198,255,0,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(198,255,0,0)}100%{box-shadow:0 0 0 0 rgba(198,255,0,0)}}
 
-/* ---- exercise focus ---- */
-.exhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:12px}
-#figwrap{background:var(--slab);border:1px solid var(--line);border-radius:16px;margin-top:12px;position:relative}
-#fig{display:block;width:100%;height:auto;border-radius:16px;background:#fff}
-#figwrap{overflow:hidden}
-.phase{position:absolute;left:12px;top:12px;font-family:var(--mono);font-size:10px;
-  letter-spacing:.14em;text-transform:uppercase;color:#1a1206;background:var(--amber);
-  border-radius:6px;padding:3px 8px}
-.credit{font-family:var(--mono);font-size:9.5px;color:var(--dimmer);
-  letter-spacing:.05em;margin-top:6px;text-align:right}
-.figlbl{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:10px;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer)}
-.altbtn{position:absolute;right:10px;top:10px;background:var(--slab2);border:1px solid var(--line);
-  color:var(--dim);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.1em}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
-  background:var(--slab2);border-radius:20px;padding:4px 9px;color:var(--dim)}
+/* ---------- séance ---------- */
+.shead{position:sticky;top:0;z-index:30;margin:calc(-10px - var(--st)) -18px 12px;padding:calc(var(--st) + 10px) 18px 12px;background:rgba(242,242,247,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.shead h1{font-size:21px;margin:0}
+.budget{height:8px;border-radius:9px;background:#E3E3EE;overflow:hidden;margin-top:10px}
+.budget i{display:block;height:100%;width:0;border-radius:9px;background:var(--accent);transition:width 1s linear}
+.budget i.over{background:var(--orange)}
+.blabel{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:6px}
+.block{margin-bottom:14px}
+.ss{display:flex;align-items:center;gap:8px;margin:2px 0 8px 4px;font-size:12.5px;font-weight:800;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.ss:before{content:"";width:18px;height:3px;border-radius:2px;background:var(--accent)}
+.block.super .exc{border-left:4px solid var(--accent)}
+.exc{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.exc.done{opacity:.9}
+.exhead{display:flex;gap:12px;align-items:center}
+.mini{width:68px;height:68px;flex:none;border-radius:18px;background:#EFEFF6;overflow:hidden}
+.mini svg,.big svg,.tfig svg,.figwrap svg{width:100%;height:100%;display:block}
+.exhead h3{margin:0;font-family:var(--t);font-weight:800;font-size:18px;line-height:1.15;letter-spacing:-.01em}
+.exhead .sub{font-size:12.5px;color:var(--ink2);font-weight:600;margin-top:3px}
+.exactions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hint{margin-top:10px;padding:10px 12px;border-radius:14px;background:#F2F2F8;font-size:13.5px;font-weight:600;color:#2A2C4A;display:flex;gap:8px;align-items:flex-start}
+.hint.up{background:var(--mint);color:var(--ink)}
+.hint b{font-weight:800}
+.sets{margin-top:12px;display:grid;gap:8px}
+.set{display:grid;grid-template-columns:30px 1fr 18px 1fr 50px;align-items:center;gap:6px}
+.set .n{width:30px;height:30px;border-radius:10px;background:#ECECF5;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--ink2)}
+.set.w .n{background:#FFF3D1;color:#A66B00}
+.set input{width:100%;height:46px;border-radius:14px;border:2px solid var(--line);background:#FAFAFD;text-align:center;font-weight:600;font-size:16px;font-family:var(--d);outline:none;-webkit-appearance:none}
+.set input:focus{border-color:var(--accent);background:#fff}
+.set input::placeholder{color:#B5B6CC;font-weight:500}
+.set .x{text-align:center;color:var(--ink3);font-weight:700}
+.set .ok{width:50px;height:46px;border-radius:14px;background:#ECECF5;display:grid;place-items:center;color:#8486A6;transition:.15s}
+.set.on .ok{background:var(--lime);color:var(--ink);box-shadow:0 6px 16px -6px rgba(150,200,0,.8)}
+.set.on input{border-color:#DFFF7A;background:#F8FFE3;color:var(--ink)}
+.set.pr .n{background:var(--pink);color:#fff}
+.setfoot{display:flex;justify-content:space-between;margin-top:8px}
+.link{color:var(--accent);font-weight:700;font-size:13.5px;padding:6px 2px}
+.labels{display:grid;grid-template-columns:30px 1fr 18px 1fr 50px;gap:6px;font-size:11px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;text-align:center;margin-top:12px}
 
-.cues{margin:16px 0 0;padding:0;list-style:none}
-.cues li{position:relative;padding-left:18px;font-size:14px;color:#c7d1db;margin-bottom:7px}
-.cues li:before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;
-  border-radius:50%;background:var(--jade)}
-.cues.err li:before{background:var(--rust)}
+/* ---------- repos ---------- */
+#rest{position:fixed;left:50%;bottom:calc(14px + var(--sb));transform:translate(-50%,160%);width:min(452px,calc(100% - 24px));z-index:60;background:var(--ink);color:#fff;border-radius:26px;padding:14px 14px 14px 16px;display:flex;align-items:center;gap:14px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 40px -12px rgba(21,23,58,.5)}
+#rest.on{transform:translate(-50%,0)}
+#rest .rring{width:64px;height:64px;flex:none;position:relative}
+#rest .rring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#rest .rt{font-family:var(--d);font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1}
+#rest .rl{font-size:12.5px;opacity:.75;font-weight:600;margin-top:3px}
+#rest .rb{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:800;font-size:13px}
+#rest.end{background:var(--lime);color:var(--ink)}
+#rest.end .rb{background:rgba(14,15,26,.1)}
 
-/* ---- set grid ---- */
-.sets{margin-top:18px;border-top:1px solid var(--line)}
-.set{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
-.set .lbl{font-family:var(--mono);font-size:11px;color:var(--dimmer);width:26px;flex:none}
-.set input{width:100%;background:var(--slab);border:1px solid var(--line);border-radius:10px;
-  padding:11px 8px;font-family:var(--mono);font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
-.set input:focus{outline:none;border-color:var(--amber)}
-.set .unit{font-family:var(--mono);font-size:10px;color:var(--dimmer);width:20px;flex:none}
-.set .fld{flex:1;min-width:0}
-.set .val{width:34px;flex:none}
-.val{background:var(--slab2);border:1px solid var(--line);border-radius:9px;height:40px;
-  display:grid;place-items:center;font-size:14px;color:var(--dimmer)}
-.set.done .val{background:#123528;border-color:#1d5a45;color:var(--jade)}
-.set.done input{opacity:.5}
+/* ---------- nav ---------- */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));z-index:50;width:min(452px,calc(100% - 24px));display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:24px;padding:7px;box-shadow:0 10px 30px -10px rgba(47,52,140,.35)}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:17px;font-size:10.5px;font-weight:700;color:var(--ink3)}
+nav button.on{background:var(--ink);color:var(--lime)}
+body.insession nav{display:none}
+body.insession #app{padding-bottom:calc(130px + var(--sb))}
 
-.ladder{margin-top:18px;background:var(--slab);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
-.ladder h4{margin:0 0 3px;font-size:13px;font-weight:700;letter-spacing:-.01em}
-.ladder .cap{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);margin:0 0 10px}
-.step{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
-.step:last-child{border:0}
-.step .st{font-family:var(--mono);font-size:10px;color:var(--dimmer);width:52px;flex:none}
-.step .w{font-family:var(--mono);font-size:15px;width:64px;flex:none}
-.step .g{flex:1;font-size:12.5px;color:var(--dim)}
-.step.now{margin:0 -8px;padding:6px 8px;background:#2a2314;border-radius:8px;border-bottom:0}
-.step.now .w{color:var(--amber);font-weight:600}
-.step.now .g{color:#f0c67e}
-.nudge{display:flex;align-items:center;gap:8px;background:#2a2314;border:1px solid #4a3c22;
-  border-radius:12px;padding:10px 12px;margin-top:14px;font-size:13px;color:#f0c67e}
-.nudge b{font-family:var(--mono)}
+/* ---------- sheet ---------- */
+#scrim{position:fixed;inset:0;background:rgba(21,23,58,.42);opacity:0;pointer-events:none;transition:.25s;z-index:70}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(480px,100%);max-height:94vh;overflow:auto;background:var(--bg);border-radius:30px 30px 0 0;z-index:80;transition:transform .35s cubic-bezier(.2,.9,.3,1);padding:10px 18px calc(24px + var(--sb))}
+#sheet.on{transform:translate(-50%,0)}
+#sheet:not(.on){visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s .35s}
+#rest:not(.on){visibility:hidden;transition:transform .35s,visibility 0s .35s}
+#sheet .grab{width:44px;height:5px;border-radius:5px;background:#D5D1F2;margin:0 auto 10px}
+.big{width:100%;aspect-ratio:1.15;border-radius:26px;overflow:hidden;position:relative}
+.big .phase{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.9);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.cue{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.cue i{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;font-size:14px}
+.err{background:#FFE3F1;color:#B00D5C;border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600;margin-top:8px}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left;box-shadow:var(--shadow);font-weight:600}
+.opt.sel{outline:3px solid var(--accent)}
+.opt .mini{width:48px;height:48px;border-radius:14px}
 
-/* ---- rest timer ---- */
-#rest{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:50;
-  background:var(--slab2);border:1px solid var(--line);border-radius:14px;
-  padding:11px 14px;display:none;align-items:center;gap:12px;
-  box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#rest.on{display:flex}
-#rest .t{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em;min-width:72px}
-#rest .t.zero{color:var(--jade)}
-#rest .lb{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);flex:1}
-#rest button{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 11px;
-  font-family:var(--mono);font-size:11px;color:var(--dim)}
+/* ---------- formulaires ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12.5px;font-weight:800;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.field input,.field select{width:100%;min-width:0;height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;padding:0 14px;font-size:16px;font-weight:600;font-family:var(--d);outline:none}
+.field input:focus{border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2>*{min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center}
+.seg{display:flex;background:#E6E6F0;border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;height:40px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(47,52,140,.15)}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:var(--shadow)}
+.stepper .lab{font-weight:700}
+.stepper .lab small{display:block;color:var(--ink2);font-weight:600;font-size:12px}
+.stepper .ctl{display:flex;align-items:center;gap:10px}
+.stepper .ctl button{width:38px;height:38px;border-radius:12px;background:#ECECF5;font-weight:800;font-size:20px;color:var(--ink)}
+.stepper .ctl b{min-width:52px;text-align:center;font-family:var(--d);font-size:18px;font-weight:700}
+.switch{width:52px;height:32px;border-radius:99px;background:#D5D1F2;position:relative;transition:.2s;flex:none}
+.switch:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.switch.on{background:var(--lime)}
+.switch.on:after{left:24px}
 
-/* ---- nav ---- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(16,20,26,.93);
-  backdrop-filter:blur(18px);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-b)}
-nav button{background:none;border:0;padding:11px 0 9px;font-family:var(--mono);font-size:9.5px;
-  letter-spacing:.11em;text-transform:uppercase;color:var(--dimmer);display:grid;gap:4px;justify-items:center}
-nav button.on{color:var(--amber)}
-nav .ic{font-size:16px;line-height:1}
+/* ---------- tabata ---------- */
+.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.move{background:#fff;border-radius:18px;padding:6px 4px 8px;text-align:center;font-size:11px;font-weight:700;box-shadow:var(--shadow);position:relative;color:var(--ink2)}
+.move .mfig{width:100%;aspect-ratio:1;border-radius:12px;background:#EFEFF6}
+.move .mfig svg{width:100%;height:100%}
+.move.sel{outline:3px solid var(--lime);color:var(--ink);box-shadow:0 8px 20px -10px rgba(150,200,0,.9)}
+.move .ord{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--lime);font-size:11px;display:grid;place-items:center}
+.presets{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
+.presets button{flex:none;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:var(--shadow);font-weight:700;font-size:14px;text-align:left}
+.presets button small{display:block;font-weight:600;color:var(--ink2);font-size:12px}
+#tbt{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;color:#fff;padding:calc(var(--st) + 14px) 22px calc(var(--sb) + 22px);transition:background .5s}
+#tbt.on{display:flex}
+#tbt .ph{font-family:var(--d);font-weight:800;font-size:24px;letter-spacing:.01em;text-transform:uppercase}
+#tbt .cnt{font-family:var(--d);font-weight:800;font-size:min(40vw,180px);line-height:.95;letter-spacing:-.05em;text-align:center;margin:8px 0}
+#tbt .tfigbig{width:min(72vw,330px);aspect-ratio:1;margin:0 auto;background:rgba(255,255,255,.22);border-radius:50%}
+#tbt .tfigbig svg{width:100%;height:100%}
+#tbt .mv{font-family:var(--d);font-size:21px;font-weight:700;text-align:center;margin-top:12px}
+#tbt .nx{text-align:center;font-weight:700;opacity:.85}
+#tbt .prog{height:10px;background:rgba(255,255,255,.35);border-radius:9px;overflow:hidden;margin-top:auto}
+#tbt .prog i{display:block;height:100%;background:var(--ink);width:0}
+#tbt .ctr{display:flex;gap:12px;margin-top:16px}
+#tbt .ctr .btn{flex:1;background:rgba(255,255,255,.28);color:inherit}
+#tbt .ctr .btn.main{background:var(--ink);color:var(--lime)}
 
-/* ---- misc ---- */
-.btn{width:100%;background:var(--amber);color:#1a1206;border:0;border-radius:13px;padding:15px;
-  font-size:16px;font-weight:700;letter-spacing:-.01em;margin-top:16px}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--dim);font-weight:500;font-size:14px}
-.btn:active{opacity:.8}
-.pager{display:flex;gap:10px;margin-top:18px}
-.pager button{flex:1;background:var(--slab);border:1px solid var(--line);border-radius:13px;
-  padding:15px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--chalk)}
-.pager button.main{background:var(--amber);color:#1a1206;border-color:var(--amber);font-weight:700;flex:1.5}
-.pager button:disabled{opacity:.3}
-.card{background:var(--slab);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:10px}
-.kv{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
-.kv:last-child{border:0}
-.kv .k{font-size:14px;color:var(--dim)}
-.kv .v{font-family:var(--mono);font-size:15px}
-.empty{color:var(--dimmer);font-size:14px;padding:24px 0;text-align:center}
-.spark{width:100%;height:54px;display:block;margin-top:8px}
-.mrow{display:flex;gap:8px;margin-top:10px}
-.mrow input{flex:1;min-width:0;background:var(--slab2);border:1px solid var(--line);
-  border-radius:11px;padding:12px 10px;font-family:var(--mono);font-size:15px;text-align:center}
-.mrow button{background:var(--amber);color:#1a1206;border:0;border-radius:11px;padding:0 18px;font-weight:700}
-.note{font-size:12.5px;color:var(--dimmer);line-height:1.5;margin-top:12px}
+/* ---------- progrès ---------- */
+.heat{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+.heat i{aspect-ratio:1;border-radius:6px;background:#E8E8F2}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--ink2);margin-top:10px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:118px 1fr 28px;align-items:center;gap:10px;font-size:13.5px;font-weight:700}
+.bar .tr{height:12px;border-radius:9px;background:#E8E8F2;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:9px}
+.vol .bar{grid-template-columns:96px 1fr 58px}
+.vol .tr{position:relative;overflow:visible}
+.vol .tr i{position:absolute;left:0;top:0}
+.vol .tr i.plus{opacity:.32;border-radius:0 9px 9px 0}
+.vol .tick{position:absolute;top:-4px;width:3px;height:20px;margin-left:-1.5px;border-radius:2px;background:var(--ink,#0E0F1A)}
+.vol .num{text-align:right;white-space:nowrap}
+.vol .num small{font-size:11px;opacity:.55;font-weight:700}
+.vol .num.ok{color:#0B7F53}
+.rec{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.rec:last-child{border:0}
+.rec .mini{width:46px;height:46px;border-radius:14px}
+.rec b{font-family:var(--d);font-size:17px}
+.spark{width:84px;height:32px}
+.stat{background:#fff;border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--d);font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.stat span{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.runrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.runrow:last-child{border:0}
+.runrow .ico{width:42px;height:42px;border-radius:14px;background:var(--lime);display:grid;place-items:center;color:var(--ink)}
+.semi{height:14px;border-radius:9px;background:rgba(14,15,26,.1);overflow:hidden;margin-top:10px}
+.semi i{display:block;height:100%;background:var(--ink);border-radius:9px}
+
+/* ---------- résumé ---------- */
+.done-hero{text-align:center;padding:20px 0 6px}
+.done-hero .medal{width:110px;height:110px;margin:0 auto;border-radius:50%;background:conic-gradient(from 200deg,var(--blue),var(--cyan),var(--lime),var(--yellow),var(--orange),var(--pink),var(--violet),var(--blue));display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.done-hero .medal span{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:44px}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+.toast{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,-150%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:110;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);max-width:92%;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.empty{text-align:center;color:var(--ink2);padding:18px 8px;font-weight:600;font-size:14px}
+
+/* ---------- tuto pédagogique ---------- */
+.tutofig{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,#E9FFB3 0%,#F4F4FA 46%,#E7EEFF 100%)}
+.tutofig .figbox{width:100%;aspect-ratio:1.05;margin-top:44px}
+.tutofig .figbox svg{width:100%;height:100%;display:block}
+.tutotop{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:flex-start}
+.phase{background:var(--ink);color:var(--lime);padding:7px 12px;border-radius:99px;font-size:13px;font-weight:800;max-width:70%}
+.breath{margin-left:auto;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:800;background:#fff;box-shadow:var(--shadow);transition:.3s}
+.breath.out{background:var(--pink);color:#fff}
+.tutoctl{display:flex;gap:6px;padding:4px 10px 10px}
+.tutoctl button{height:40px;border-radius:13px;background:rgba(255,255,255,.92);font-weight:800;font-size:13px;padding:0 12px;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:6px}
+.tutoctl button.on{background:var(--ink);color:var(--lime)}
+.tutoctl .sp{flex:1}
+.legend2{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink2);margin:10px 2px 0}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.legend2 i{width:14px;height:6px;border-radius:3px;display:inline-block}
+.steps{display:grid;gap:8px;margin-top:6px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;background:#fff;box-shadow:var(--shadow);transition:transform .25s,background .25s;border:2px solid transparent}
+.step b{display:block;font-size:15px}
+.step span{font-size:13.5px;color:var(--ink2);font-weight:600}
+.step i{flex:none;width:30px;height:30px;border-radius:10px;background:#ECECF5;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--d);font-size:13px}
+.step.on{border-color:var(--ink);transform:scale(1.015)}
+.step.on i{background:var(--lime)}
+.tempo{display:flex;gap:6px;margin-top:10px}
+.tempo div{flex:1;border-radius:12px;padding:8px 6px;text-align:center;font-size:11.5px;font-weight:800;background:#ECECF5;color:var(--ink2)}
+.tempo div b{display:block;font-family:var(--d);font-size:15px;color:var(--ink);font-weight:700}
+.tempo div.on{background:var(--ink);color:var(--lime)}
+.tempo div.on b{color:var(--lime)}
+.cue i{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;font-family:var(--d)}
+
+
+/* ---------- bien placé ---------- */
+.placebox{margin-top:16px;border:2.5px solid var(--ink);border-radius:22px;padding:14px 16px 6px;background:#fff;box-shadow:6px 6px 0 var(--lime)}
+.placehead{display:flex;align-items:center;gap:8px;font-family:var(--d);font-size:15px;margin-bottom:4px}
+.placehead .icon{color:var(--ink)}
+.placelist{list-style:none;margin:0;padding:0}
+.placelist li{position:relative;padding:8px 0 8px 22px;border-top:1px solid var(--line);font-size:14.5px;font-weight:600;line-height:1.35;color:var(--ink2)}
+.placelist li:first-child{border-top:0}
+.placelist li:before{content:"";position:absolute;left:2px;top:13px;width:10px;height:10px;border-radius:3px;background:var(--lime);box-shadow:0 0 0 1.5px var(--ink)}
+.placelist li b{color:var(--ink);font-weight:800;margin-right:5px}
+.placelist li b:after{content:" :"}
+.placedet{margin-top:10px;border-radius:16px;background:#F7F7FB;border:2px solid var(--line)}
+.placedet summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px}
+.placedet summary::-webkit-details-marker{display:none}
+.placedet summary span{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink2)}
+.placedet summary span:after{content:" ▾"}
+.placedet[open]{border-color:var(--ink);background:#fff}
+.placedet[open] summary span:after{content:" ▴"}
+.placedet .placelist{padding:0 12px 6px}
+
+/* ---------- séances ---------- */
+.pcard{margin-top:18px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 18px 36px -20px var(--glow)}
+.phead{background:var(--g);color:var(--ink);padding:16px 16px 14px;display:flex;gap:10px;align-items:flex-end;min-height:126px;position:relative}
+.phead .tag{display:inline-block;background:rgba(255,255,255,.25);padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.phead h3{font-family:var(--d);font-size:24px;font-weight:800;margin:10px 0 2px;letter-spacing:-.02em}
+.phead p{margin:0;font-weight:700;font-size:13px;opacity:.9}
+.pfig{width:96px;height:96px;flex:none;border-radius:50%;background:rgba(255,255,255,.2)}
+.pfig svg{width:100%;height:100%}
+.plist{padding:8px 12px 4px}
+.pss{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:8px 4px 4px}
+.pgroup.sup{border-left:3px solid var(--ink);padding-left:6px;margin-left:2px}
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+.prow .mini{width:48px;height:48px;border-radius:14px}
+.prow b{display:block;font-size:15px}
+.prow span{font-size:12.5px;color:var(--ink2);font-weight:700}
+.prow .icon{color:var(--ink3);flex:none}
+.pact{display:flex;gap:10px;padding:12px}
+.pact .btn{flex:1;height:48px}
+.pact .btn:first-child{background:var(--ink);color:var(--lime)}
+
+/* ---------- compléments ---------- */
+.supp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pill{border-radius:20px;padding:12px 10px 12px;text-align:left;background:#fff;box-shadow:var(--shadow);position:relative;min-height:112px;transition:transform .15s,background .2s;border:2px solid transparent}
+.pill:active{transform:scale(.96)}
+.pill .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#ECECF5}
+.pill b{display:block;margin-top:10px;font-size:14.5px}
+.pill small{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.25;margin-top:2px}
+.pill .tick{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:2px solid #D6D6E4;display:grid;place-items:center}
+.pill.on{background:var(--ink);color:#fff}
+.pill.on small{color:rgba(255,255,255,.7)}
+.pill.on .ic{background:var(--c)}
+.pill.on .tick{background:var(--c);border-color:var(--c);color:var(--ink)}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:12px;height:12px;border-radius:4px;background:#E3E3EE}
+.dots i.on{background:var(--c,var(--lime))}
+.suppgrid{display:grid;grid-template-columns:70px repeat(28,1fr);gap:3px;align-items:center;font-size:12px;font-weight:700}
+.suppgrid i{aspect-ratio:1;border-radius:3px;background:#E8E8F2}
+textarea{width:100%;border-radius:16px;border:2px solid var(--line);padding:12px;min-height:80px;font-size:15px;outline:none;background:#fff}
+
+/* ===== Coffre photo privé ===== */
+html.vaultopen,html.vaultopen body{overflow:hidden}
+.vcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.vcard b{display:block;font-family:var(--d);font-size:15px;font-weight:700;letter-spacing:-.01em}
+.vcard .sp>span{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-top:2px}
+.vcard>.icon{color:var(--ink3)}
+.vlock{width:46px;height:46px;border-radius:15px;background:var(--ink);color:var(--lime);display:grid;place-items:center;flex:none}
+#vault{position:fixed;inset:0;z-index:95;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;overscroll-behavior:contain}
+#vault.on{display:block;animation:in .25s ease-out}
+#vault.veil::after{content:"";position:fixed;inset:0;background:var(--bg);z-index:20}
+#vault.busy .keys{opacity:.45;pointer-events:none}
+#vault .vwrap{max-width:480px;margin:0 auto;padding:calc(var(--st) + 8px) 18px calc(var(--sb) + 30px);min-height:100%}
+#vault .vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:56px}
+#vault .vic{width:44px;height:44px;border-radius:15px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;flex:none;color:var(--ink)}
+#vault .vic.ghostless{visibility:hidden}
+#vault .vic.arm{background:var(--pink);color:#fff}
+#vault .vttl{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vault .vttl .icon{width:17px;height:17px}
+#vault .vbadge{width:64px;height:64px;border-radius:22px;background:var(--ink);color:var(--lime);display:grid;place-items:center;margin:0 auto}
+#vault .vbadge .icon{width:30px;height:30px}
+#vault .vbadge.big{width:84px;height:84px;border-radius:28px}
+#vault .vbadge.big .icon{width:38px;height:38px}
+#vault .vbadge.warn{background:var(--pink);color:#fff}
+#vault .vhero{text-align:center;margin:14px 0 22px}
+#vault .vhero h1,#vault .pinhead h1{margin:16px 0 8px}
+#vault .vhero p,#vault .pinhead p{margin:0 auto;max-width:360px;color:var(--ink2);font-weight:600;font-size:15px}
+#vault .vlist{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:4px 16px;margin-bottom:20px}
+#vault .vlist>div{padding:13px 0 13px 30px;border-bottom:1px solid var(--line);position:relative}
+#vault .vlist>div:last-child{border-bottom:0}
+#vault .vlist>div::before{content:"";position:absolute;left:2px;top:17px;width:14px;height:14px;border-radius:5px;background:var(--lime);box-shadow:inset 0 0 0 2px var(--ink)}
+#vault .vlist b{display:block;font-size:15px;font-weight:800}
+#vault .vlist span{display:block;font-size:13.5px;color:var(--ink2);font-weight:600;margin-top:2px}
+#vault .vbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:99px;background:var(--ink);color:var(--lime);font-weight:800;font-size:16px}
+#vault .vbtn.sm{width:auto;height:44px;padding:0 16px;font-size:14.5px;background:var(--lime);color:var(--ink);flex:none}
+#vault .vbtn.sm .icon{width:19px;height:19px}
+#vault .vbtn.danger{background:var(--pink);color:#fff}
+#vault .vbtn.danger.arm{background:#C8005E}
+#vault .vbtn.ghostb{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+#vault .vbtn:disabled{opacity:.6}
+#vault .vlink{display:block;margin:16px auto 0;font-weight:700;font-size:15px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+#vault .vlink.sm{font-size:13.5px;margin:0}
+/* code */
+#vault .vpin{display:flex;flex-direction:column;min-height:100dvh}
+#vault .pinhead{text-align:center;margin-top:4px}
+#vault .dots{display:flex;justify-content:center;gap:14px;margin:26px 0 8px}
+#vault .dots i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 2.2px var(--ink);transition:background .12s,transform .12s}
+#vault .dots i.on{background:var(--ink);transform:scale(1.08)}
+#vault .dots.shake{animation:vshake .4s}
+@keyframes vshake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+#vault .pmsg{min-height:22px;text-align:center;color:#D1006B;font-weight:800;font-size:14px}
+#vault .keys{display:grid;grid-template-columns:repeat(3,74px);justify-content:center;gap:16px 26px;margin:14px auto 0;transition:opacity .2s}
+#vault .keys button,#vault .keys .kl{width:74px;height:74px;border-radius:50%;display:grid;place-items:center}
+#vault .keys button[data-k]{background:#fff;box-shadow:var(--shadow);font-family:var(--d);font-size:27px;font-weight:600}
+#vault .keys button[data-k]:active{background:var(--lime)}
+#vault .keys .kdel{background:none!important;box-shadow:none!important}
+#vault .keys .kface{width:74px;height:74px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center}
+#vault .keys .kface .icon{width:30px;height:30px}
+#vault .pfoot{margin:auto 0 6px;padding-top:22px;display:flex;justify-content:center}
+/* galerie */
+#vault .vcta{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:var(--r);padding:16px;margin-top:6px}
+#vault .vcta b{display:block;font-family:var(--d);font-size:16px;font-weight:700;letter-spacing:-.01em}
+#vault .vcta .sp>span{display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:3px}
+#vault .vcta.due{box-shadow:0 0 0 3px var(--lime),0 14px 30px -14px rgba(198,255,0,.9)}
+#vault .vtip{font-size:13px;color:var(--ink2);font-weight:600;margin:12px 2px 0;line-height:1.45}
+#vault .vh2{font-family:var(--d);font-weight:600;font-size:17px;letter-spacing:-.01em;margin:26px 0 12px}
+#vault .vsess{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
+#vault .vdate{display:flex;align-items:baseline;gap:8px;margin:2px 4px 10px}
+#vault .vdate b{font-size:15px;font-weight:800}
+#vault .vdate span{font-size:12.5px;font-weight:700;color:var(--ink3)}
+#vault .vthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#vault .vth{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#15162A;display:block}
+#vault .vth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vault .vth em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(14,15,26,.72);color:#fff}
+#vault .vth.empty{background:#ECECF5;box-shadow:inset 0 0 0 2px #DCDCEA}
+#vault .vth.empty em{background:none;color:var(--ink3)}
+#vault .vempty{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px;text-align:center;color:var(--ink2);font-weight:600;font-size:14px}
+#vault .vempty.sm{padding:16px;margin-top:10px}
+#vault .vfoot{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:22px;font-size:12.5px;font-weight:700;color:var(--ink3)}
+#vault .vfoot .icon{width:15px;height:15px}
+#vault .vchips{display:flex;gap:6px;justify-content:center}
+#vault .vchip{height:36px;padding:0 14px;border-radius:99px;background:#fff;box-shadow:var(--shadow);font-weight:800;font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
+#vault .vchip.on{background:var(--ink);color:var(--lime)}
+#vault .vchip.done::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+#vault .vchip:disabled{opacity:.4}
+#vault #vCmp .vchips{justify-content:flex-start;margin-bottom:12px}
+#vault .cmp{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:#0E0F1A;touch-action:none;user-select:none;-webkit-user-select:none}
+#vault .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#vault .cmp .cb{position:absolute;inset:0;background:#0E0F1A}
+#vault .cmp .hdl{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--lime);pointer-events:none}
+#vault .cmp .hdl i{position:absolute;top:50%;left:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:var(--lime);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#vault .cmp .hdl i::before,#vault .cmp .hdl i::after{content:"";position:absolute;top:50%;width:0;height:0;margin-top:-6px;border:6px solid transparent}
+#vault .cmp .hdl i::before{left:5px;border-right-color:var(--ink)}
+#vault .cmp .hdl i::after{right:5px;border-left-color:var(--ink)}
+#vault .cmp .lab{position:absolute;top:10px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(14,15,26,.72);color:#fff;pointer-events:none}
+#vault .cmp .lab.l{left:10px}
+#vault .cmp .lab.r{right:10px;background:var(--lime);color:var(--ink)}
+#vault .vsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#vault .vsel label{font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+#vault .vsel select{display:block;width:100%;height:46px;margin-top:5px;border:0;border-radius:14px;background:#fff;box-shadow:var(--shadow);padding:0 12px;font-size:15px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}
+#vault .vgap{text-align:center;font-size:12.5px;font-weight:700;color:var(--ink3);margin-top:10px}
+#vault .vbig{border-radius:22px;overflow:hidden;background:#0E0F1A}
+#vault .vbig img{display:block;width:100%;max-height:calc(100dvh - var(--st) - var(--sb) - 110px);object-fit:contain}
+/* prise de vue */
+#vault .vshoot .vchips{flex:1}
+#vault .frame{position:relative;aspect-ratio:3/4;width:min(100%,calc((100dvh - var(--st) - var(--sb) - 300px) * .75));margin:4px auto 0;border-radius:26px;overflow:hidden;background:#0E0F1A}
+#vault .frame video,#vault .frame .ghost,#vault .frame .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vault .frame.mirror video{transform:scaleX(-1)}
+#vault .frame .ghost{opacity:.38;display:none;pointer-events:none}
+#vault .frame.hasghost .ghost{display:block}
+#vault .frame .guides{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.4;stroke-dasharray:6 6;vector-effect:non-scaling-stroke;pointer-events:none}
+#vault .frame .guides path{vector-effect:non-scaling-stroke}
+#vault .frame .guides .hl{stroke:var(--lime);stroke-dasharray:none;opacity:.8}
+#vault .frame .gl{position:absolute;left:10px;font-size:11px;font-weight:800;color:var(--lime);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+#vault .frame .gl.t{top:calc(8% - 18px)}
+#vault .frame .gl.b{top:calc(95% - 18px)}
+#vault .frame.hasghost .guides,#vault .frame.hasghost .gl{display:none}
+#vault .frame .shot{display:none;object-fit:contain;background:#0E0F1A}
+#vault .frame.reviewing .shot{display:block}
+#vault .frame.reviewing video,#vault .frame.reviewing .ghost,#vault .frame.reviewing .guides,#vault .frame.reviewing .gl{display:none}
+#vault .frame .count{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--d);font-size:120px;font-weight:800;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45);pointer-events:none}
+#vault .frame .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#vault .frame .flash.go{animation:vflash .45s ease-out}
+@keyframes vflash{from{opacity:.95}to{opacity:0}}
+#vault .frame .camerr{display:none}
+#vault .frame.nocam:not(.reviewing) .camerr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:28px;text-align:center;color:#fff}
+#vault .frame.nocam .camerr b{font-family:var(--d);font-size:17px}
+#vault .frame.nocam .camerr span{font-size:14px;font-weight:600;opacity:.8}
+#vault .frame.nocam .guides,#vault .frame.nocam .gl,#vault .frame.nocam .ghost{display:none}
+#vault .camctl{margin-top:14px}
+#vault .camctl .seg{max-width:300px;margin:0 auto}
+#vault .camctl .seg button{height:34px;font-size:13.5px}
+#vault .shutrow{display:flex;justify-content:center;align-items:center;gap:34px;margin-top:14px}
+#vault .vic.lt{flex-direction:column;gap:1px;width:58px;height:54px;display:flex;align-items:center;justify-content:center}
+#vault .vic.lt em{font-style:normal;font-size:10px;font-weight:800}
+#vault .vic.lt .icon{width:20px;height:20px}
+#vault .vic.lt.on{background:var(--ink);color:var(--lime)}
+#vault .shutter{width:80px;height:80px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 5px var(--ink),var(--shadow);display:grid;place-items:center}
+#vault .shutter i{width:58px;height:58px;border-radius:50%;background:var(--lime);transition:transform .12s}
+#vault .shutter:active i{transform:scale(.88)}
+#vault .camalt{display:flex;justify-content:center;gap:20px;margin-top:16px;flex-wrap:wrap}
+#vault .vrow2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+#vault .vdatein{display:block;font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+#vault .vdatein input{display:flex;width:100%;height:46px;margin-top:5px;border:0;border-radius:14px;background:#fff;box-shadow:var(--shadow);padding:0 12px;font-size:15px;font-weight:700}
+/* réglages */
+#vault .vgroup{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:2px 0;margin-top:14px}
+#vault .vrowb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+#vault .vrowb:last-of-type{border-bottom:0}
+#vault .vrowb b{display:block;font-size:15px;font-weight:800}
+#vault .vrowb .sp>span{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-top:2px}
+#vault .vrowb>.icon{color:var(--ink3);flex:none}
+#vault .vrowb.danger b{color:#D1006B}
+#vault .vrowb.danger.arm{background:#FFE3F0}
+#vault .vrowb.dim{opacity:.6}
 </style>
 </head>
 <body>
-
-<div id="budget" class="hide">
-  <div class="bgrow"><span id="bgL">Séance</span><span id="bgR" class="mono">00:00</span></div>
-  <div class="bgtrack"><div class="bgfill" id="bgF"></div></div>
-</div>
-
 <div id="app">
-
-  <!-- HOME -->
-  <section class="view on" id="v-home">
-    <p class="eyebrow" style="margin-top:14px">Atelier — 12h20 › 13h10</p>
-    <h1>Quatre séances.<br>Zéro série perdue.</h1>
-    <p class="sub" id="homeSub"></p>
-    <div id="backupWarn"></div>
-    <h2>Cette semaine</h2>
-    <div id="tiles"></div>
-    <div class="card" style="margin-top:18px">
-      <div class="kv"><span class="k">Objectif masse grasse</span><span class="v" id="kBf">—</span></div>
-      <div class="kv"><span class="k">Poids</span><span class="v" id="kW">—</span></div>
-      <div class="kv"><span class="k">Séances ce mois</span><span class="v" id="kS">0</span></div>
-    </div>
-    <p class="note">Semaine type : lundi haut/poussée · mercredi bas/quadriceps · vendredi haut/tirage · dimanche bas/hanches + rattrapage. Deload toutes les 7 semaines : mêmes charges, 2 séries au lieu de 3-4.</p>
-  </section>
-
-  <!-- SESSION -->
-  <section class="view" id="v-sess">
-    <p class="eyebrow" id="sEyebrow" style="margin-top:14px"></p>
-    <h1 id="sTitle"></h1>
-    <p class="sub" id="sSub"></p>
-    <div id="sList" style="margin-top:16px"></div>
-    <button class="btn" id="sStart">Démarrer la séance</button>
-    <button class="btn ghost" id="sEnd" style="display:none">Terminer la séance</button>
-    <p class="note" id="sNote"></p>
-  </section>
-
-  <!-- EXERCISE -->
-  <section class="view" id="v-ex">
-    <div class="exhead">
-      <div style="min-width:0">
-        <p class="eyebrow" id="eIdx" style="margin-top:14px"></p>
-        <h1 id="eName" style="font-size:26px"></h1>
-      </div>
-    </div>
-    <div id="figwrap">
-      <img id="fig" alt="" draggable="false">
-      <span class="phase" id="ePhase">départ</span>
-      <button class="altbtn" id="eAlt">alternative</button>
-    </div>
-    <p class="credit">Illustrations : Everkinetic — CC BY-SA</p>
-    <div class="chips" id="eChips"></div>
-    <div id="eNudge"></div>
-    <ul class="cues" id="eCues"></ul>
-    <ul class="cues err" id="eErr"></ul>
-    <div class="sets" id="eSets"></div>
-    <div id="eLadder"></div>
-    <div class="pager">
-      <button id="ePrev">‹ Préc.</button>
-      <button class="main" id="eNext">Suivant ›</button>
-    </div>
-    <p class="note" id="eNote"></p>
-  </section>
-
-  <!-- PROGRESS -->
-  <section class="view" id="v-prog">
-    <p class="eyebrow" style="margin-top:14px">Suivi</p>
-    <h1>Progression</h1>
-    <h2>Mesures</h2>
-    <div class="card">
-      <div class="mrow">
-        <input id="mW" inputmode="decimal" placeholder="poids kg">
-        <input id="mB" inputmode="decimal" placeholder="% gras">
-        <button id="mAdd">OK</button>
-      </div>
-      <svg class="spark" id="spark" viewBox="0 0 300 54" preserveAspectRatio="none"></svg>
-      <div class="kv" style="margin-top:6px"><span class="k">Tendance 7 j</span><span class="v" id="mTrend">—</span></div>
-      <div class="kv"><span class="k">Reste avant 15 %</span><span class="v" id="mGoal">—</span></div>
-    </div>
-    <h2>Charges</h2>
-    <div id="pList"></div>
-    <h2>Sauvegarde</h2>
-    <div class="card">
-      <div class="kv"><span class="k">Stockage protégé</span><span class="v" id="pPersist">—</span></div>
-      <div class="kv"><span class="k">Dernier export</span><span class="v" id="pLast">jamais</span></div>
-      <p class="note" style="margin:10px 0">Exporte une fois par mois : le fichier va dans tes Fichiers/iCloud et te permet de tout restaurer, même sur un autre téléphone.</p>
-      <button class="btn ghost" id="pExp">Exporter mes données</button>
-      <button class="btn ghost" id="pImp">Importer un fichier</button>
-      <input type="file" id="pFile" accept=".json" style="display:none">
-    </div>
-  </section>
-
-  <!-- GUIDE -->
-  <section class="view" id="v-guide">
-    <p class="eyebrow" style="margin-top:14px">Méthode</p>
-    <h1>Comment ça marche</h1>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px">Double progression : l'exemple concret</h3>
-      <p class="note" style="margin:0 0 10px">Prenons ton développé couché, 4 séries de 5 à 8 reps, départ à 60 kg.</p>
-      <div class="ladder" style="margin:0;background:var(--slab2)">
-        <div class="step"><span class="st">sem. 1</span><span class="w">60</span><span class="g">6 / 6 / 5 / 5 — tu restes</span></div>
-        <div class="step"><span class="st">sem. 2</span><span class="w">60</span><span class="g">7 / 7 / 6 / 6 — tu restes</span></div>
-        <div class="step"><span class="st">sem. 3</span><span class="w">60</span><span class="g">8 / 8 / 7 / 7 — presque</span></div>
-        <div class="step now"><span class="st">sem. 4</span><span class="w">60</span><span class="g">8 / 8 / 8 / 8 — c'est bon</span></div>
-        <div class="step"><span class="st">sem. 5</span><span class="w">62,5</span><span class="g">6 / 6 / 5 / 5 — et ça repart</span></div>
-      </div>
-      <p class="note" style="margin:10px 0 0">Trois semaines sans toucher au poids, ce n'est pas de la stagnation : tu es passé de 22 à 32 répétitions à la même charge. Le poids ne bouge qu'à la fin. C'est la façon la plus fiable de progresser sans blessure — et sur un an, ça fait environ <b>+30 kg au couché</b>.</p>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px">Quand ça bloque</h3>
-      <p class="note" style="margin:0">Deux séances de suite sans progresser d'une seule répétition : ce n'est pas un signal pour forcer. Vérifie d'abord le sommeil, les calories et les protéines. Si tout est en ordre, <b>baisse de 10 % pendant une semaine</b> puis remonte : tu repasseras l'ancien palier presque à coup sûr. Reculer pour mieux avancer marche mieux que s'acharner.</p>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px">Jusqu'où pousser une série</h3>
-      <p class="note" style="margin:0">Les méta-analyses récentes séparent deux choses : plus tu termines près de l'échec, plus tu prends de <b>muscle</b> ; en revanche ça n'apporte rien à la <b>force</b>. Comme ton objectif est le muscle : <b>0 à 2 répétitions en réserve sur les machines et l'isolation</b> (dernière série à l'échec, sans hésiter), et <b>1 à 2 en réserve sur les gros mouvements</b> — pas par prudence scientifique, mais parce que l'échec au squat et au soulevé de terre coûte trop en récupération et en risque pour un gain marginal.</p>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px">Ce qui pilote vraiment la prise de muscle</h3>
-      <p class="note" style="margin:0">C'est le <b>nombre de séries par semaine</b>, avec des rendements décroissants — pas la fréquence. Répartir un muscle sur deux séances plutôt qu'une n'apporte quasiment rien en soi pour l'hypertrophie : c'est simplement le moyen le plus pratique d'encaisser le volume. Tes 4 séances font ça très bien. Si un jour tu veux progresser plus vite, ajoute des séries <b>le dimanche</b>, là où tu as du temps — pas en semaine, où tu n'en as pas.</p>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px">La position d'étirement</h3>
-      <p class="note" style="margin:0">Sujet à la mode, effet réel mais modeste et discuté. Traduction pratique : garde une <b>amplitude complète</b> comme règle, et quand deux exercices se valent, prends celui qui charge le muscle en position allongée. C'est pourquoi ton programme utilise le <b>leg curl assis</b>, le <b>curl incliné</b> et l'<b>extension triceps au-dessus de la tête</b> plutôt que leurs cousins.</p>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px">Tenir en 45 minutes</h3>
-      <p class="note" style="margin:0">Pas d'échauffement générique : deux séries montantes sur le premier exercice suffisent. Les exercices marqués <span class="ss">SS</span> s'enchaînent sans repos entre eux — le repos vient après le duo. Si un poste est occupé à 12h20, prends l'alternative, ne l'attends pas.</p>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px">Ce qui compte hors de la salle</h3>
-      <p class="note" style="margin:0">Viser <b>8 000 à 9 000 pas par jour</b> pèse plus lourd sur la perte de gras que n'importe quel ajustement du programme. Protéines autour de <b>1,8 g par kg</b>. Perte de 0,4 à 0,5 kg par semaine maximum — au-delà, tu perds du muscle avec.</p>
-    </div>
-    <p class="note">Ce programme est une base solide, pas une prescription médicale. En cas de douleur articulaire persistante, arrête l'exercice concerné et va voir un kiné.</p>
-  </section>
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-seances"></section>
+  <section class="view" id="v-session"></section>
+  <section class="view" id="v-summary"></section>
+  <section class="view" id="v-tabata"></section>
+  <section class="view" id="v-run"></section>
+  <section class="view" id="v-stats"></section>
 </div>
 
-<div id="rest">
-  <span class="t mono" id="rT">0:00</span>
-  <span class="lb" id="rL">repos</span>
-  <button id="rSkip">passer</button>
+<div id="rest" role="timer" aria-live="polite">
+  <div class="rring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" stroke="rgba(255,255,255,.18)" stroke-width="7" fill="none"/><circle id="rArc" cx="32" cy="32" r="27" stroke="#C6FF00" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg></div>
+  <div class="sp"><div class="rt num" id="rT">1:30</div><div class="rl" id="rL">Repos</div></div>
+  <button class="rb" id="rMinus" aria-label="Moins 15 secondes">−15</button>
+  <button class="rb" id="rPlus" aria-label="Plus 15 secondes">+15</button>
+  <button class="rb" id="rSkip" aria-label="Passer le repos"><svg class="icon" viewBox="0 0 24 24"><path d="M6 5l8 7-8 7M17 5v14"/></svg></button>
 </div>
 
-<nav>
-  <button data-go="home" class="on"><span class="ic">◧</span>Séances</button>
-  <button data-go="prog"><span class="ic">◜</span>Progression</button>
-  <button data-go="guide"><span class="ic">≡</span>Méthode</button>
-  <button data-go="resume"><span class="ic">▸</span>Reprendre</button>
+<nav id="nav">
+  <button data-go="home" class="on"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Aujourd'hui</button>
+  <button data-go="seances"><svg class="icon" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Séances</button>
+  <button data-go="run"><svg class="icon" viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 3v3M6 11l3-3 4 1 2 4 3 1M11 15l-1-5"/></svg>Course</button>
+  <button data-go="tabata"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Tabata</button>
+  <button data-go="stats"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progrès</button>
 </nav>
 
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+
+<div id="tbt">
+  <div class="row"><div class="ph" id="tPh">Prêt</div><div class="sp"></div><div class="num" id="tInfo" style="font-weight:800"></div></div>
+  <div class="cnt num" id="tCnt">10</div>
+  <div class="tfigbig" id="tFig"></div>
+  <div class="mv" id="tMv"></div>
+  <div class="nx" id="tNx"></div>
+  <div class="prog"><i id="tProg"></i></div>
+  <div class="ctr"><button class="btn" id="tStop">Arrêter</button><button class="btn main" id="tPause">Pause</button><button class="btn" id="tSkip">Passer</button></div>
+</div>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script src="js/figure.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vault.js"></script>
 <script>
-/* =========================================================================
-   ATELIER — programme + moteur d'animation squelettique
-   ========================================================================= */
-
-/* ---------- 1. Bibliothèque d'exercices ------------------------------------
-   pose = [mode, rootX, rootY, shin, thigh, torso, ua, fa]
-   mode 0 = racine cheville (debout) · 1 = racine hanche · 2 = racine main
-   angles en degrés, y vers le bas, sujet orienté vers la droite         */
-
-const L={shin:36,thigh:38,torso:46,ua:26,fa:26,neck:10,head:9,foot:15};
-
-const EX={
-dc:{n:"Développé couché",eq:"bb",pr:"benchflat",inc:2.5,
- m:["Pectoraux","Triceps","Deltoïde ant."],
- c:["Omoplates serrées et basses, poitrine haute tout le mouvement","Coudes à environ 45° du buste, jamais écartés à 90°","Barre au bas des pectoraux, sous les mamelons"],
- e:["Décoller les fessiers du banc pour finir la série","Rebondir la barre sur la poitrine"],
- alt:"Développé couché haltères ou chest press machine",
- a:[1,128,124,75,-25,180,-80,-88], b:[1,128,124,75,-25,180,-5,-145]},
-
-tv:{n:"Tirage vertical",eq:"latbar",pr:"latseat",inc:2.5,
- m:["Grand dorsal","Biceps","Trapèze inf."],
- c:["Buste incliné à ~15° en arrière, gardé fixe","Tire avec les coudes vers le bas et l'arrière, pas avec les mains","Barre au niveau des clavicules, pas derrière la nuque"],
- e:["Se balancer d'avant en arrière pour lancer la charge","Descendre la barre derrière la tête"],
- alt:"Tirage vertical prise neutre ou traction assistée",
- a:[1,105,140,85,-10,-100,-70,-78], b:[1,105,140,85,-10,-100,45,-95]},
-
-di:{n:"Développé incliné haltères",eq:"db",pr:"benchincline",inc:2,
- m:["Pectoraux sup.","Deltoïde ant.","Triceps"],
- c:["Banc à 30°, pas plus — au-delà ce sont les épaules qui travaillent","Descends jusqu'à sentir l'étirement, sans forcer l'épaule","Haltères qui se rapprochent en haut, sans s'entrechoquer"],
- e:["Banc trop incliné (45°+)","Verrouiller violemment les coudes en haut"],
- alt:"Développé incliné à la barre ou chest press incliné",
- a:[1,132,132,78,-22,200,-80,-88], b:[1,132,132,78,-22,200,-8,-150]},
-
-rh:{n:"Rowing haltère unilatéral",eq:"db",pr:"benchsupport",inc:2,
- m:["Grand dorsal","Rhomboïdes","Biceps"],
- c:["Dos plat, buste presque parallèle au sol","Tire l'haltère vers la hanche, pas vers l'épaule","Laisse l'omoplate descendre en bas du mouvement"],
- e:["Tourner le buste pour aider la remontée","Tirer vers le haut de la poitrine (l'épaule prend tout)"],
- alt:"Rowing machine assis unilatéral",
- a:[0,118,180,95,80,-15,92,90], b:[0,118,180,95,80,-15,155,-25]},
-
-el:{n:"Élévations latérales",eq:"db",pr:"floor",fv:1,inc:1,
- m:["Deltoïde latéral"],
- c:["Monte jusqu'à l'horizontale, pas au-dessus","Coude très légèrement fléchi et figé","Descente lente, 2 secondes — c'est là que se fait le travail"],
- e:["Prendre trop lourd et lancer avec les jambes","Hausser les épaules vers les oreilles"],
- alt:"Élévations latérales à la poulie ou machine",
- a:[0,100,180,90,90,-90,95,92], b:[0,100,180,90,90,-90,5,0]},
-
-et:{n:"Extension triceps corde",eq:"cable",an:[100,34],pr:"floor",fv:1,inc:2.5,
- m:["Triceps"],
- c:["Coudes collés au buste et immobiles","Écarte la corde en fin d'extension","Buste très légèrement penché, gainé"],
- e:["Laisser les coudes partir vers l'avant","Utiliser le poids du corps pour pousser"],
- alt:"Extension triceps à la barre ou dips machine",
- a:[0,100,180,92,88,-95,70,-70], b:[0,100,180,92,88,-95,80,80]},
-
-sq:{n:"Squat barre",eq:"bbback",pr:"floor",inc:2.5,
- m:["Quadriceps","Fessiers","Érecteurs"],
- c:["Barre sur les trapèzes, pas sur les cervicales","Descends jusqu'à ce que la hanche passe sous le genou","Genoux qui suivent la ligne des pieds, vers l'extérieur"],
- e:["Talons qui décollent (manque de mobilité cheville)","Dos qui s'arrondit en bas de la descente"],
- alt:"Hack squat ou squat à la Smith machine",
- a:[0,100,180,95,88,-88,160,-30], b:[0,100,180,115,-5,-50,160,-30]},
-
-pc:{n:"Presse à cuisses",eq:"sled",pr:"presseat",inc:5,
- m:["Quadriceps","Fessiers"],
- c:["Pieds à mi-hauteur du plateau, largeur d'épaules","Descends jusqu'à 90° minimum, plus bas si le bassin reste plaqué","Ne verrouille jamais complètement les genoux en haut"],
- e:["Bassin qui se décolle du siège en bas","Pousser avec les mains sur les genoux"],
- alt:"Hack squat, ou goblet squat haltère si les deux sont pris",
- a:[1,70,140,20,-15,165,60,10], b:[1,70,140,75,-60,165,60,10]},
-
-lca:{n:"Leg curl assis",eq:"pad",pr:"seat",inc:2.5,
- m:["Ischio-jambiers"],
- c:["Coussin juste au-dessus du talon d'Achille","Bassin bien calé, ne décolle pas","Retour freiné sur 2-3 secondes"],
- e:["Relâcher la charge d'un coup en fin de série","Décoller les fesses pour arracher les dernières reps"],
- alt:"Leg curl allongé",
- a:[1,95,130,5,-5,-95,100,95], b:[1,95,130,75,-5,-95,100,95]},
-
-mp:{n:"Mollets à la presse",eq:"sled",pr:"presseat",inc:5,
- m:["Mollets (gastrocnémiens)"],
- c:["Avant-pieds au bord du plateau, talons dans le vide","Descends le talon au maximum, 1 seconde d'étirement","Genoux quasi tendus mais pas verrouillés"],
- e:["Faire des demi-répétitions rapides","Plier les genoux pour tricher"],
- alt:"Mollets debout à la Smith machine",
- a:[1,70,140,15,-15,165,60,10], b:[1,70,140,42,-15,165,60,10]},
-
-rj:{n:"Relevés de jambes suspendus",eq:"none",pr:"pullupbar",inc:0,
- m:["Grand droit","Fléchisseurs de hanche"],
- c:["Enroule le bassin vers le haut, ne te contente pas de lever les jambes","Pas de balancier : si tu oscilles, ralentis","Jambes tendues = plus dur, jambes pliées = régression valable"],
- e:["Lever les jambes sans bouger le bassin","Se balancer entre chaque répétition"],
- alt:"Ab wheel, ou relevés de jambes sur chaise romaine",
- a:[2,100,18,92,88,-88,-88,-90], b:[2,100,18,-5,0,-88,-88,-90]},
-
-dm:{n:"Développé militaire",eq:"bb",pr:"floor",fv:1,inc:2.5,
- m:["Deltoïde ant.","Triceps","Gainage"],
- c:["Fessiers et abdos serrés : le bassin ne part pas en avant","Rentre légèrement la tête pour laisser passer la barre","Verrouille au-dessus de la tête, pas devant le front"],
- e:["Cambrer le bas du dos pour compenser","Finir la barre trop en avant du corps"],
- alt:"Développé épaules haltères assis ou machine",
- a:[0,100,180,92,88,-90,65,-75], b:[0,100,180,92,88,-90,-80,-88]},
-
-ta:{n:"Traction assistée",eq:"none",pr:"pullupbar",fv:1,inc:-2.5,
- m:["Grand dorsal","Biceps","Trapèze inf."],
- c:["Démarre en laissant les omoplates descendre, puis tire","Menton au-dessus de la barre, sans tendre le cou","Descente complète mais contrôlée à chaque rep"],
- e:["Donner un coup de jambes pour lancer","Ne descendre qu'à moitié"],
- alt:"Tirage vertical prise neutre",
- a:[2,100,20,100,100,-88,-85,-92], b:[2,100,20,100,100,-60,-35,-135]},
-
-rb:{n:"Rowing barre",eq:"bb",pr:"floor",inc:2.5,
- m:["Dos épais","Rhomboïdes","Biceps"],
- c:["Buste à environ 45°, dos plat et figé","Barre qui vient au nombril, pas à la poitrine","Serre les omoplates en fin de tirage"],
- e:["Se redresser progressivement pendant la série","Arrondir le bas du dos sous la charge"],
- alt:"Rowing T-bar ou rowing machine poitrine",
- a:[0,105,180,95,80,-20,88,90], b:[0,105,180,95,80,-20,150,15]},
-
-da:{n:"Dips assistés",eq:"none",pr:"dipbars",inc:-2.5,
- m:["Pectoraux inf.","Triceps","Deltoïde ant."],
- c:["Buste légèrement penché en avant pour cibler les pectoraux","Descends jusqu'à ce que l'épaule soit au niveau du coude","Coudes qui partent vers l'arrière, pas sur les côtés"],
- e:["Descendre trop bas et forcer l'épaule","Hausser les épaules en position basse"],
- alt:"Développé couché prise serrée",
- a:[2,100,95,95,88,-88,90,90], b:[2,100,95,95,88,-75,200,60]},
-
-fp:{n:"Face pull",eq:"cable",an:[100,52],pr:"floor",fv:1,inc:2.5,
- m:["Deltoïde post.","Rotateurs externes","Trapèze moyen"],
- c:["Poulie à hauteur du visage","Tire la corde vers le front en écartant les mains","Termine par une rotation externe : les poings finissent vers le haut"],
- e:["Prendre trop lourd et transformer ça en rowing","Hausser les épaules"],
- alt:"Oiseau à la machine (pec deck inversé)",
- a:[0,100,180,92,88,-92,-35,-40], b:[0,100,180,92,88,-92,15,-135]},
-
-cm:{n:"Curl marteau",eq:"db",pr:"floor",fv:1,inc:1,
- m:["Biceps","Brachial","Brachio-radial"],
- c:["Prise neutre, paumes qui se font face tout du long","Coudes fixes le long du buste","Descente contrôlée jusqu'à extension complète"],
- e:["Balancer le buste pour lancer la charge","Avancer les coudes en fin de montée"],
- alt:"Curl incliné haltères",
- a:[0,100,180,92,88,-90,92,92], b:[0,100,180,92,88,-90,92,-60]},
-
-sdt:{n:"Soulevé de terre roumain",eq:"bb",pr:"floor",inc:2.5,
- m:["Ischio-jambiers","Fessiers","Érecteurs"],
- c:["Jambes quasi tendues, genoux légèrement déverrouillés","Pousse les hanches vers l'arrière, la barre frôle les cuisses","Descends jusqu'à l'étirement des ischios, pas plus bas"],
- e:["Plier les genoux comme un squat","Arrondir le haut du dos en fin de descente"],
- alt:"Good morning à la Smith machine ou hyperextension lestée",
- a:[0,100,180,95,88,-88,92,90], b:[0,100,180,100,70,-25,85,88]},
-
-ht:{n:"Hip thrust",eq:"bbhip",pr:"benchback",inc:5,
- m:["Grand fessier","Ischio-jambiers"],
- c:["Bord du banc sous les omoplates, pas sous le cou","Menton rentré, regard vers l'avant tout le mouvement","1 seconde de contraction en haut, bassin à l'horizontale"],
- e:["Cambrer le bas du dos en haut au lieu de serrer les fessiers","Pieds trop près : ce sont les quadriceps qui prennent"],
- alt:"Machine hip thrust, ou hip thrust à la Smith machine",
- a:[1,105,152,100,-35,200,150,-20], b:[1,105,126,92,-12,182,150,-20]},
-
-fm:{n:"Fente marchée",eq:"db",pr:"floor",inc:2,
- m:["Quadriceps","Fessiers","Stabilisateurs"],
- c:["Grand pas : le genou avant reste au-dessus de la cheville","Descends verticalement, genou arrière proche du sol","Buste droit, regard loin devant"],
- e:["Pas trop court : tout part dans le genou","Se pencher en avant pour se relever"],
- alt:"Split squat bulgare ou fente statique",
- a:[0,100,180,95,88,-88,92,90], b:[0,100,180,110,30,-85,92,90]},
-
-lcl:{n:"Leg curl allongé",eq:"pad",pr:"benchflat",inc:2.5,
- m:["Ischio-jambiers","Mollets"],
- c:["Bassin plaqué au banc, ne décolle pas","Amène le talon vers la fesse, contraction 1 seconde","Retour freiné, sans laisser la charge tomber"],
- e:["Décoller le bassin pour gagner de l'amplitude","Faire des demi-répétitions"],
- alt:"Leg curl assis",
- a:[1,120,130,0,0,180,175,175], b:[1,120,130,-75,0,180,175,175]},
-
-ma:{n:"Mollets assis",eq:"pad",pr:"seat",inc:2.5,
- m:["Soléaire"],
- c:["Genoux à 90° : c'est le soléaire qu'on cible ici","Amplitude complète, talon très bas puis très haut","Tempo lent, 1 seconde en haut et 1 en bas"],
- e:["Rebondir sans contrôle","Amplitude réduite de moitié"],
- alt:"Mollets à la presse (genoux tendus)",
- a:[1,95,130,88,-5,-95,100,60], b:[1,95,130,108,-5,-95,100,60]},
-
-th:{n:"Tirage horizontal machine",eq:"handle",an:[176,88],pr:"rowseat",inc:2.5,
- m:["Dos épais","Rhomboïdes","Deltoïde post."],
- c:["Buste droit et fixe, ne pas se balancer","Tire les coudes le long du corps vers l'arrière","Laisse les omoplates s'écarter en position avant"],
- e:["Reculer le buste pour tirer plus lourd","Hausser les épaules en fin de tirage"],
- alt:"Rowing haltère unilatéral",
- a:[1,100,132,88,-8,-92,-5,-8], b:[1,100,132,88,-8,-92,140,-10]},
-
-oi:{n:"Oiseau (deltoïde postérieur)",eq:"db",pr:"floor",fv:1,inc:1,
- m:["Deltoïde post.","Trapèze moyen"],
- c:["Buste penché à 45° minimum, dos plat","Écarte les bras sur les côtés, pas vers l'arrière","Charge légère : cet exercice ne se fait jamais lourd"],
- e:["Se redresser pour aider le mouvement","Transformer ça en rowing avec les coudes pliés"],
- alt:"Pec deck inversé ou face pull",
- a:[0,100,180,95,82,-25,80,88], b:[0,100,180,95,82,-25,10,5]},
-
-cin:{n:"Curl incliné haltères",eq:"db",pr:"benchincline",fv:1,inc:1,
- m:["Biceps (longue portion)"],
- c:["Banc à 45-60°, bras qui pendent librement derrière la ligne du buste","C'est cette position d'étirement qui fait l'intérêt de l'exercice","Extension complète en bas, sans balancer"],
- e:["Avancer les coudes pour finir la montée","Remonter le buste du banc"],
- alt:"Curl barre EZ ou curl à la poulie basse",
- a:[0,100,180,92,88,-90,92,92], b:[0,100,180,92,88,-90,92,-55]},
-
-eto:{n:"Extension triceps overhead",eq:"cable",an:[100,178],pr:"floor",fv:1,inc:2.5,
- m:["Triceps (longue portion)"],
- c:["Coudes serrés et pointés vers l'avant, immobiles","Descends loin derrière la tête pour étirer la longue portion","Gainage serré, pas de cambrure"],
- e:["Écarter les coudes vers l'extérieur","Cambrer le bas du dos pour finir l'extension"],
- alt:"Extension triceps corde classique",
- a:[0,100,180,92,88,-90,-80,120], b:[0,100,180,92,88,-90,-80,-85]},
-
-cp:{n:"Crunch à la poulie",eq:"cable",an:[100,38],pr:"floor",inc:2.5,
- m:["Grand droit","Obliques"],
- c:["À genoux, hanches fixes : seul le buste s'enroule","Enroule vertèbre par vertèbre, coudes vers les cuisses","Expire à fond en position basse"],
- e:["Tirer avec les bras au lieu des abdos","Reculer les fesses vers les talons"],
- alt:"Crunch machine abdominaux",
- a:[1,100,140,170,90,-85,-60,-75], b:[1,100,140,170,90,-40,-60,-75]},
-
-pp:{n:"Pallof press",eq:"cable",an:[18,110],pr:"floor",fv:1,inc:2.5,
- m:["Obliques","Transverse","Gainage anti-rotation"],
- c:["Poulie sur le côté, à hauteur de poitrine","Tends les bras devant sans laisser le buste tourner","C'est un exercice de résistance : rien ne doit bouger sauf les bras"],
- e:["Laisser le buste pivoter vers la poulie","Prendre trop lourd et compenser avec les jambes"],
- alt:"Gainage latéral lesté",
- a:[0,100,180,92,88,-90,40,-105], b:[0,100,180,92,88,-90,-3,-3]},
-
-mi:{n:"Marche inclinée",eq:"none",pr:"incline",inc:0,
- m:["Cardio","Mollets","Fessiers"],
- c:["Inclinaison 10 à 12 %, vitesse 5,5 km/h","Ne t'accroche pas aux poignées : ça divise la dépense par deux","15 à 20 minutes, tu dois pouvoir tenir une conversation"],
- e:["S'appuyer sur la barre avant","Courir au lieu de marcher incliné"],
- alt:"Vélo ou rameur à intensité modérée",
- a:[0,100,180,95,70,-80,105,100], b:[0,100,180,95,105,-80,75,80]}
-};
-
-/* ---------- 2. Programme ------------------------------------------------- */
-const PROGRAM=[
- {id:"lun",day:"Lundi",name:"Haut du corps — poussée",dur:45,hue:"#6f97c4",
-  note:"20 séries. Les deux supersets te font gagner environ 8 minutes : c'est ce qui rend la séance possible en 45 min.",
-  items:[
-   {ex:"dc",sets:4,reps:"5-8",kg:60,rest:120},
-   {ex:"tv",sets:4,reps:"8-10",kg:50,rest:90},
-   {ex:"di",sets:3,reps:"8-12",kg:22,rest:0,ss:"A"},
-   {ex:"rh",sets:3,reps:"8-12",kg:24,rest:90,ss:"A"},
-   {ex:"el",sets:3,reps:"12-20",kg:7,rest:0,ss:"B"},
-   {ex:"et",sets:3,reps:"10-15",kg:25,rest:60,ss:"B"}]},
-
- {id:"mer",day:"Mercredi",name:"Bas du corps — quadriceps",dur:45,hue:"#c9553c",
-  note:"16 séries seulement, et c'est normal : le squat lourd coûte cher. Ne rallonge pas cette séance.",
-  items:[
-   {ex:"sq",sets:4,reps:"5-8",kg:60,rest:120},
-   {ex:"pc",sets:3,reps:"8-12",kg:120,rest:90},
-   {ex:"lca",sets:3,reps:"10-15",kg:40,rest:0,ss:"A"},
-   {ex:"mp",sets:3,reps:"10-15",kg:100,rest:60,ss:"A"},
-   {ex:"rj",sets:3,reps:"8-15",kg:0,rest:45}]},
-
- {id:"ven",day:"Vendredi",name:"Haut du corps — tirage",dur:45,hue:"#35be92",
-  note:"Objectif à six mois : la traction assistée devient une traction libre. Baisse l'assistance de 2,5 kg dès que tu tiens 10 répétitions propres.",
-  items:[
-   {ex:"dm",sets:4,reps:"5-8",kg:35,rest:120},
-   {ex:"ta",sets:4,reps:"6-10",kg:25,rest:90,as:1},
-   {ex:"rb",sets:3,reps:"8-12",kg:50,rest:0,ss:"A"},
-   {ex:"da",sets:3,reps:"8-12",kg:20,rest:90,ss:"A",as:1},
-   {ex:"fp",sets:3,reps:"15-20",kg:20,rest:0,ss:"B"},
-   {ex:"cm",sets:3,reps:"8-12",kg:12,rest:60,ss:"B"}]},
-
- {id:"dim",day:"Dimanche",name:"Bas du corps + rattrapage",dur:100,hue:"#e9a23b",
-  note:"41 séries au lieu des 56 de ta version initiale. Tu vas la trouver plus dure, pas plus facile — parce qu'il te restera du jus sur les derniers exercices.",
-  items:[
-   {ex:"sdt",sets:4,reps:"6-10",kg:50,rest:120},
-   {ex:"ht",sets:4,reps:"8-12",kg:80,rest:90},
-   {ex:"fm",sets:3,reps:"10/jambe",kg:12,rest:90},
-   {ex:"lcl",sets:3,reps:"10-15",kg:35,rest:60},
-   {ex:"ma",sets:3,reps:"12-20",kg:45,rest:45},
-   {ex:"di",sets:3,reps:"8-12",kg:22,rest:0,ss:"A"},
-   {ex:"th",sets:3,reps:"8-12",kg:55,rest:90,ss:"A"},
-   {ex:"el",sets:3,reps:"15-20",kg:6,rest:0,ss:"B"},
-   {ex:"oi",sets:3,reps:"15-20",kg:6,rest:60,ss:"B"},
-   {ex:"cin",sets:3,reps:"8-12",kg:12,rest:0,ss:"C"},
-   {ex:"eto",sets:3,reps:"10-15",kg:25,rest:60,ss:"C"},
-   {ex:"cp",sets:3,reps:"12-15",kg:35,rest:45},
-   {ex:"pp",sets:3,reps:"12/côté",kg:15,rest:45},
-   {ex:"mi",sets:1,reps:"15-20 min",kg:0,rest:0}]}
-];
-
-/* ---------- 3. Stockage --------------------------------------------------- */
-const DB={
- get(k,d){try{const v=localStorage.getItem("at_"+k);return v?JSON.parse(v):d}catch(e){return d}},
- set(k,v){try{localStorage.setItem("at_"+k,JSON.stringify(v))}catch(e){}}
-};
-let LOG=DB.get("log",{});      // {"2026-08-03|lun":{dc:[[60,8],[60,8]]}}
-let KG=DB.get("kg",{});        // dernière charge par exercice
-let BODY=DB.get("body",[]);    // [{d:"2026-07-31",w:88,b:22.9}]
-let CUR=DB.get("cur",null);    // séance en cours
-const today=()=>new Date().toISOString().slice(0,10);
-const skey=id=>today()+"|"+id;
-
-/* ---------- 4. Boucle de démonstration (2 images alternées) ---------------
-   Illustrations : Everkinetic, sous licence Creative Commons BY-SA.
-   Deux photogrammes (position de départ / position finale) alternés en boucle,
-   préchargés et servis hors ligne par le service worker.                    */
-const cv=document.getElementById("fig"), phase=document.getElementById("ePhase");
-let raf=null, loopT=null;
-const cache={};
-function preload(id){
- if(cache[id])return cache[id];
- const a=new Image(),b=new Image();
- a.src="img/"+id+"-0.jpg";b.src="img/"+id+"-1.jpg";
- return cache[id]=[a,b];
-}
-function animate(id){
- if(!EX[id]||!cv)return;
- clearInterval(loopT);
- const[a,b]=preload(id);
- let on=0;
- const swap=()=>{cv.src=(on?b:a).src;if(phase)phase.textContent=on?"position finale":"départ";on^=1};
- swap();loopT=setInterval(swap,1100);
- // précharger l'exercice suivant pour éviter le flash
- const nx=sess&&sess.items[exi+1];if(nx)preload(nx.ex);
-}
-/* ---------- 5. Navigation ------------------------------------------------ */
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let view="home", sess=null, exi=0;
-function go(v){
- $$(".view").forEach(e=>e.classList.remove("on"));
- $("#v-"+v).classList.add("on");view=v;
- $("#budget").classList.toggle("hide",!CUR);
- window.scrollTo(0,0);
- if(v!=="ex")clearInterval(loopT);
-}
-$$("nav button").forEach(b=>b.onclick=()=>{
- const g=b.dataset.go;
- $$("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
- if(g==="resume"){if(CUR){sess=PROGRAM.find(p=>p.id===CUR.id);exi=CUR.i||0;renderEx();go("ex")}else{renderHome();go("home")}return}
- if(g==="home")renderHome(); if(g==="prog")renderProg();
- go(g);
-});
-
-/* ---------- 6. Accueil --------------------------------------------------- */
-function doneToday(id){return !!LOG[skey(id)]}
-function nextSession(){
- const d=new Date().getDay(); // 0=dim
- const map={1:"lun",3:"mer",5:"ven",0:"dim"};
- if(map[d]&&!doneToday(map[d]))return map[d];
- const order=["lun","mer","ven","dim"];
- const last=Object.keys(LOG).sort().pop();
- if(!last)return "lun";
- const li=order.indexOf(last.split("|")[1]);
- return order[(li+1)%4];
-}
-function renderHome(){
- const nx=nextSession();
- $("#homeSub").textContent="Prochaine : "+PROGRAM.find(p=>p.id===nx).day.toLowerCase()+", "+
-   PROGRAM.find(p=>p.id===nx).name.toLowerCase()+".";
- $("#tiles").innerHTML=PROGRAM.map(p=>{
-   const done=doneToday(p.id), isNx=p.id===nx&&!done;
-   return `<button class="tile ${isNx?"next":""}" data-s="${p.id}">
-     <span class="bar" style="background:${isNx?"var(--amber)":p.hue}"></span>
-     <h3>${p.name}</h3>
-     <div class="meta">${p.day} · ${p.items.length} exercices · ${p.dur} min</div>
-     ${done?'<span class="done">✓</span>':isNx?'<span class="flag">à faire</span>':""}
-   </button>`}).join("");
- $$("#tiles .tile").forEach(b=>b.onclick=()=>{sess=PROGRAM.find(p=>p.id===b.dataset.s);renderSess();go("sess")});
- const last=BODY[BODY.length-1];
- $("#kW").textContent=last?last.w.toFixed(1)+" kg":"—";
- $("#kBf").textContent=last?last.b.toFixed(1)+" % → 15 %":"15 %";
- const m=today().slice(0,7);
- $("#kS").textContent=Object.keys(LOG).filter(k=>k.startsWith(m)).length;
-}
-
-/* ---------- 7. Séance ---------------------------------------------------- */
-function loadKg(it){return KG[it.ex]!==undefined?KG[it.ex]:it.kg}
-function renderSess(){
- $("#sEyebrow").textContent=sess.day+" · "+sess.dur+" minutes";
- $("#sTitle").textContent=sess.name;
- const tot=sess.items.reduce((a,i)=>a+i.sets,0);
- $("#sSub").textContent=tot+" séries de travail.";
- $("#sNote").textContent=sess.note;
- const log=LOG[skey(sess.id)]||{};
- $("#sList").innerHTML=sess.items.map((it,i)=>{
-   const e=EX[it.ex], ok=(log[it.ex]||[]).length>=it.sets;
-   return `<button class="row ${ok?"ok":""}" data-i="${i}">
-     <span class="num">${String(i+1).padStart(2,"0")}</span>
-     <span class="nm"><b>${e.n}${it.ss?`<span class="ss">SS ${it.ss}</span>`:""}</b>
-     <span>${it.sets} × ${it.reps} · ${it.kg?loadKg(it)+" kg":"poids du corps"}</span></span>
-     <span class="tick">✓</span></button>`}).join("");
- $$("#sList .row").forEach(b=>b.onclick=()=>{exi=+b.dataset.i;renderEx();go("ex")});
- const running=CUR&&CUR.id===sess.id;
- $("#sStart").style.display=running?"none":"block";
- $("#sEnd").style.display=running?"block":"none";
-}
-$("#sStart").onclick=()=>{
- CUR={id:sess.id,t:Date.now(),i:0};DB.set("cur",CUR);
- exi=0;renderEx();go("ex");wake();
-};
-$("#sEnd").onclick=()=>{CUR=null;DB.set("cur",null);renderSess();go("home");renderHome();$("#budget").classList.add("hide")};
-
-/* ---------- 8. Exercice -------------------------------------------------- */
-/* Échelle de charges : montre concrètement les 4 prochains paliers.
-   Principe de double progression — on monte la charge seulement quand
-   TOUTES les séries atteignent le haut de la fourchette de répétitions. */
-function ladder(it){
- if(!it.kg)return "";                      // poids du corps
- const e=EX[it.ex], inc=e.inc||2.5, assist=inc<0, step=Math.abs(inc);
- const r=String(it.reps).split("-"), lo=parseInt(r[0]), hi=parseInt(r[1]||r[0]);
- if(isNaN(lo))return "";
- const cur=loadKg(it);
- const rows=[];
- for(let k=-1;k<4;k++){
-   const w=cur+(assist?-1:1)*step*k;
-   if(w<=0)continue;
-   rows.push({k,w:Math.round(w*2)/2});
- }
- const lbl=assist?"assistance":"kg";
- return `<div class="ladder">
-   <h4>Ton échelle de charges</h4>
-   <p class="cap">${assist?"baisse l'assistance quand":"monte quand"} tes ${it.sets} séries font ${hi} reps</p>
-   ${rows.map(r=>`<div class="step ${r.k===0?"now":""}">
-     <span class="st">${r.k<0?"fait":r.k===0?"aujourd'hui":"palier +"+r.k}</span>
-     <span class="w">${r.w}</span>
-     <span class="g">${r.k<0?"déjà validé":r.k===0?it.sets+" × "+lo+"→"+hi+" reps":"repars à "+lo+" reps, remonte à "+hi}</span>
-   </div>`).join("")}
-   <p class="note" style="margin:10px 0 0">Tant que tu n'atteins pas ${hi} reps partout, tu restes sur la même charge et tu ajoutes des répétitions. C'est ça, la progression : d'abord les reps, ensuite le poids.</p>
- </div>`;
-}
-let showAlt=false;
-function suggestion(it){
- // double progression : dernière session enregistrée pour cet exercice
- const keys=Object.keys(LOG).sort().reverse();
- for(const k of keys){
-   const s=LOG[k][it.ex];
-   if(s&&s.length>=it.sets){
-     const top=parseInt(String(it.reps).split("-")[1]||it.reps);
-     if(!top||isNaN(top))return null;
-     const all=s.every(x=>x[1]>=top);
-     if(all){const cur=loadKg(it),inc=EX[it.ex].inc||2.5;
-       return {kg:Math.round((cur+inc)*2)/2, from:cur, assist:inc<0};}
-     return null;
-   }
- }
- return null;
-}
-function renderEx(){
- const it=sess.items[exi], e=EX[it.ex];
- if(CUR&&CUR.id===sess.id){CUR.i=exi;DB.set("cur",CUR)}
- $("#eIdx").textContent=`Exercice ${exi+1} / ${sess.items.length}${it.ss?" · superset "+it.ss:""}`;
- $("#eName").textContent=e.n;
- $("#eChips").innerHTML=e.m.map(m=>`<span class="chip">${m}</span>`).join("")+
-   `<span class="chip">${it.sets} × ${it.reps}</span>`+
-   (it.rest?`<span class="chip">repos ${it.rest<60?it.rest+" s":Math.round(it.rest/60)+" min"}</span>`:
-     `<span class="chip" style="color:var(--amber)">enchaîner</span>`);
- $("#eCues").innerHTML=e.c.map(c=>`<li>${c}</li>`).join("");
- $("#eErr").innerHTML=e.e.map(c=>`<li>${c}</li>`).join("");
- $("#eNote").textContent=showAlt?"":"Si le poste est occupé, appuie sur « alternative » plutôt que d'attendre.";
- $("#eAlt").textContent=showAlt?"exercice principal":"alternative";
- if(showAlt){
-   $("#eCues").innerHTML=`<li><b>Alternative :</b> ${e.alt}</li>`+e.c.map(c=>`<li>${c}</li>`).join("");
- }
- const sg=suggestion(it);
- $("#eNudge").innerHTML=sg?`<div class="nudge">↑ Tu as bouclé le haut de la fourchette la dernière fois.
-   Passe à <b>${sg.assist?"assistance "+sg.kg:sg.kg+" kg"}</b> (au lieu de ${sg.from}).</div>`:"";
- // séries
- const log=LOG[skey(sess.id)]||{}, prev=log[it.ex]||[];
- const target=it.kg?(sg?sg.kg:loadKg(it)):"pdc";
- let html="";
- for(let i=0;i<it.sets;i++){
-   const p=prev[i];
-   // chaque champ porte un nom unique (exercice + série) : sans ça, WebKit
-   // restaure l'état du formulaire précédent quand la structure est identique.
-   const tag=it.ex+"-"+i;
-   html+=`<div class="set ${p?"done":""}" data-s="${i}">
-     <span class="lbl">S${i+1}</span>
-     <span class="fld"><input inputmode="decimal" autocomplete="off" autocorrect="off"
-       name="kg-${tag}" placeholder="${target}" value="${p?p[0]:""}" data-f="kg"></span>
-     <span class="unit">kg</span>
-     <span class="fld"><input inputmode="numeric" autocomplete="off" autocorrect="off"
-       name="rp-${tag}" placeholder="reps" value="${p?p[1]:""}" data-f="rp"></span>
-     <span class="unit">rp</span>
-     <button class="val">✓</button></div>`;
- }
- $("#eSets").innerHTML="";      // vider avant de reconstruire
- $("#eSets").innerHTML=html;
- // sécurité : neutraliser toute valeur restaurée par le navigateur
- $$("#eSets .set").forEach(row=>{
-   const i=+row.dataset.s, p=prev[i];
-   row.querySelector('[data-f=kg]').value = p?p[0]:"";
-   row.querySelector('[data-f=rp]').value = p?p[1]:"";
- });
- $$("#eSets .set").forEach(row=>{
-   row.querySelector(".val").onclick=()=>{
-     const kg=parseFloat(row.querySelector('[data-f=kg]').value||loadKg(it));
-     const rp=parseInt(row.querySelector('[data-f=rp]').value||0);
-     if(!rp){row.querySelector('[data-f=rp]').focus();return}
-     const key=skey(sess.id);LOG[key]=LOG[key]||{};LOG[key][it.ex]=LOG[key][it.ex]||[];
-     LOG[key][it.ex][+row.dataset.s]=[kg,rp];
-     KG[it.ex]=kg;DB.set("log",LOG);DB.set("kg",KG);
-     row.classList.add("done");
-     if(it.rest)startRest(it.rest,e.n); else flash("Enchaîne sans repos");
-   };
- });
- $("#eLadder").innerHTML=ladder(it);
- $("#ePrev").disabled=exi===0;
- $("#eNext").textContent=exi===sess.items.length-1?"Terminer ›":"Suivant ›";
- animate(it.ex);
- startBudget();
-}
-$("#eAlt").onclick=()=>{showAlt=!showAlt;renderEx()};
-$("#ePrev").onclick=()=>{if(exi>0){exi--;showAlt=false;renderEx();window.scrollTo(0,0)}};
-$("#eNext").onclick=()=>{
- if(exi<sess.items.length-1){exi++;showAlt=false;renderEx();window.scrollTo(0,0)}
- else{renderSess();go("sess")}
-};
-
-/* ---------- 9. Chrono de repos ------------------------------------------- */
-let rInt=null;
-function beep(){
- try{const a=new (window.AudioContext||window.webkitAudioContext)();
- const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);
- o.frequency.value=760;g.gain.setValueAtTime(.001,a.currentTime);
- g.gain.exponentialRampToValueAtTime(.28,a.currentTime+.02);
- g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.55);
- o.start();o.stop(a.currentTime+.6)}catch(e){}
-}
-function startRest(sec,label){
- clearInterval(rInt);
- const end=Date.now()+sec*1000;
- $("#rest").classList.add("on");$("#rL").textContent="repos · "+label;
- const tick=()=>{
-   const left=Math.max(0,Math.round((end-Date.now())/1000));
-   $("#rT").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
-   $("#rT").classList.toggle("zero",left===0);
-   if(left===0){clearInterval(rInt);beep();setTimeout(()=>$("#rest").classList.remove("on"),4000)}
- };tick();rInt=setInterval(tick,250);
-}
-$("#rSkip").onclick=()=>{clearInterval(rInt);$("#rest").classList.remove("on")};
-function flash(t){$("#rest").classList.add("on");$("#rL").textContent=t;$("#rT").textContent="→";
- setTimeout(()=>$("#rest").classList.remove("on"),1600)}
-
-/* ---------- 10. Budget temps (élément signature) -------------------------- */
-let bInt=null;
-function startBudget(){
- if(!CUR)return;
- $("#budget").classList.remove("hide");
- clearInterval(bInt);
- const p=PROGRAM.find(x=>x.id===CUR.id);
- const upd=()=>{
-   const el=(Date.now()-CUR.t)/1000, pc=Math.min(100,el/(p.dur*60)*100);
-   $("#bgF").style.width=pc+"%";
-   $("#bgF").classList.toggle("over",pc>=100);
-   $("#bgL").textContent=p.day+" · budget "+p.dur+" min";
-   const m=Math.floor(el/60), s=Math.floor(el%60);
-   $("#bgR").textContent=m+":"+String(s).padStart(2,"0");
- };upd();bInt=setInterval(upd,1000);
-}
-async function wake(){try{if("wakeLock" in navigator)await navigator.wakeLock.request("screen")}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&CUR)wake()});
-
-/* ---------- 11. Progression ---------------------------------------------- */
-function renderProg(){
- const pts=BODY.slice(-30);
- const sv=$("#spark");
- if(pts.length<2){sv.innerHTML='<text x="150" y="30" fill="#5d6975" font-size="10" text-anchor="middle" font-family="monospace">pas assez de mesures</text>'}
- else{
-   const ws=pts.map(p=>p.w),mn=Math.min(...ws)-.4,mx=Math.max(...ws)+.4;
-   const d=pts.map((p,i)=>`${i?"L":"M"}${(i/(pts.length-1)*298+1).toFixed(1)},${(50-(p.w-mn)/(mx-mn)*44).toFixed(1)}`).join(" ");
-   sv.innerHTML=`<path d="${d}" fill="none" stroke="#e9a23b" stroke-width="2" stroke-linejoin="round"/>`;
- }
- const last=BODY[BODY.length-1];
- if(last&&BODY.length>=3){
-   const w7=BODY.slice(-7),avg=w7.reduce((a,p)=>a+p.w,0)/w7.length;
-   const prev=BODY.slice(-14,-7);
-   if(prev.length){const pa=prev.reduce((a,p)=>a+p.w,0)/prev.length;
-     const d=avg-pa;$("#mTrend").textContent=(d>0?"+":"")+d.toFixed(2)+" kg/sem";}
-   else $("#mTrend").textContent=avg.toFixed(1)+" kg (moy.)";
- } else $("#mTrend").textContent="—";
- if(last){const lean=last.w*(1-last.b/100),target=lean/0.85;
-   $("#mGoal").textContent=(last.w-target).toFixed(1)+" kg → cible "+target.toFixed(1)+" kg"}
- else $("#mGoal").textContent="—";
- const ids=[...new Set(PROGRAM.flatMap(p=>p.items.map(i=>i.ex)))];
- const d=daysSinceExport();
- $("#pLast").textContent=d===null?"jamais":(d===0?"aujourd'hui":"il y a "+d+" j");
- $("#pPersist").textContent=PERSIST===null?"à vérifier":(PERSIST?"oui":"non garanti");
- $("#pList").innerHTML=ids.filter(id=>KG[id]!==undefined).map(id=>
-   `<div class="kv"><span class="k">${EX[id].n}</span><span class="v">${KG[id]} kg</span></div>`).join("")
-   ||'<p class="empty">Enregistre tes premières séries pour voir tes charges ici.</p>';
-}
-$("#mAdd").onclick=()=>{
- const w=parseFloat($("#mW").value),b=parseFloat($("#mB").value);
- if(!w)return;
- BODY=BODY.filter(x=>x.d!==today());
- BODY.push({d:today(),w,b:b||(BODY.length?BODY[BODY.length-1].b:22.9)});
- BODY.sort((a,b)=>a.d<b.d?-1:1);DB.set("body",BODY);
- $("#mW").value="";$("#mB").value="";renderProg();
-};
-$("#pExp").onclick=()=>{
- const blob=new Blob([JSON.stringify({log:LOG,kg:KG,body:BODY},null,1)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download="atelier-"+today()+".json";a.click();
- DB.set("lastExport",Date.now());
- const el=$("#pLast");if(el)el.textContent="aujourd'hui";
- renderBackupWarn();
-};
-$("#pImp").onclick=()=>$("#pFile").click();
-$("#pFile").onchange=ev=>{
- const f=ev.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const d=JSON.parse(r.result);
-   LOG=d.log||LOG;KG=d.kg||KG;BODY=d.body||BODY;
-   DB.set("log",LOG);DB.set("kg",KG);DB.set("body",BODY);renderProg();
-   flash("Données importées")}catch(e){flash("Fichier illisible")}};
- r.readAsText(f);
-};
-
-/* ---------- 11b. Résilience du stockage ---------------------------------- */
-let PERSIST=DB.get("persist",null);
-async function askPersist(){
- try{
-   if(!navigator.storage||!navigator.storage.persist)return;
-   let ok=await navigator.storage.persisted();
-   if(!ok)ok=await navigator.storage.persist();
-   PERSIST=ok;DB.set("persist",ok);
-   const el=$("#pPersist");if(el)el.textContent=ok?"oui":"non garanti";
- }catch(e){}
-}
-function daysSinceExport(){
- const t=DB.get("lastExport",0);
- return t?Math.floor((Date.now()-t)/864e5):null;
-}
-function renderBackupWarn(){
- const el=$("#backupWarn");if(!el)return;
- const n=Object.keys(LOG).length;
- if(!n){el.innerHTML="";return}
- const d=daysSinceExport();
- if(d===null&&n>=3)
-   el.innerHTML='<div class="nudge">Tu as '+n+' séances enregistrées et aucune sauvegarde. Onglet Progression → Exporter mes données.</div>';
- else if(d!==null&&d>=30)
-   el.innerHTML='<div class="nudge">Dernière sauvegarde il y a '+d+' jours. Pense à réexporter.</div>';
- else el.innerHTML="";
-}
-
-/* ---------- 12. Démarrage ------------------------------------------------ */
-if(!BODY.length){BODY=[{d:today(),w:88,b:22.9}];DB.set("body",BODY)}
-renderHome();renderBackupWarn();askPersist();
-if(CUR){sess=PROGRAM.find(p=>p.id===CUR.id);startBudget()}
-
-if("serviceWorker" in navigator){
- navigator.serviceWorker.register("sw.js").then(r=>{
-   r.update().catch(()=>{});
-   setInterval(()=>r.update().catch(()=>{}),36e5);
- }).catch(()=>{});
-}
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>
 </html>
